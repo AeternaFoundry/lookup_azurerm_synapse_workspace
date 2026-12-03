@@ -13,6 +13,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.synapse_workspace_lookup : (
+        (can(regex("^[a-z0-9]([a-z0-9-]{0,48}[a-z0-9])?$", v.name))) && (!can(regex("-ondemand", v.name)))
+      )
+    ])
+    error_message = "all of: must start and end with a letter or number, can contain only lowercase letters, numbers or hyphens, and be between 1 and 50 characters long; must not contain the string '-ondemand'"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspace_lookup : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -34,6 +42,13 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspace_lookup : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
 }
 
